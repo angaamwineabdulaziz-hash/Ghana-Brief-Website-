@@ -247,3 +247,49 @@ async function loadAutomaticNews() {
 
 loadAutomaticNews();
 
+
+/* GHANA BRIEF - PUBLISHED EDITORIAL ARTICLES */
+
+async function loadEditorialArticles() {
+  const storyGrid = document.getElementById("storyGrid");
+
+  if (!storyGrid) return;
+
+  try {
+    const { data: articles, error } = await supabaseClient
+      .from("articles")
+      .select("id, title, summary, category, author, published_at, image_url")
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!articles || articles.length === 0) return;
+
+    articles.forEach(article => {
+      const card = document.createElement("article");
+      card.className = "story-card";
+
+      const category = document.createElement("span");
+      category.textContent = article.category || "Ghana";
+
+      const heading = document.createElement("h3");
+      heading.textContent = article.title;
+
+      const summary = document.createElement("p");
+      summary.textContent = article.summary || "";
+
+      const link = document.createElement("a");
+      link.textContent = "READ STORY ↗";
+      link.href = "article.html?id=" + encodeURIComponent(article.id);
+
+      card.append(category, heading, summary, link);
+      storyGrid.prepend(card);
+    });
+
+  } catch (error) {
+    console.error("Editorial articles could not load:", error);
+  }
+}
+
+loadEditorialArticles();
