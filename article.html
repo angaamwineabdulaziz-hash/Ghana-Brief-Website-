@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GHANA BRIEF | Article</title>
   <link rel="stylesheet" href="styles.css">
+
   <style>
     .article-page {
       max-width: 850px;
@@ -61,8 +62,50 @@
     #articleMessage {
       color: #777;
     }
+
+    .media-gallery {
+      display: grid;
+      gap: 25px;
+      margin: 25px 0;
+    }
+
+    .media-item {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .media-item img,
+    .media-item video {
+      width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      background: #111;
+      border-radius: 8px;
+    }
+
+    .media-item audio {
+      width: 100%;
+    }
+
+    .media-caption {
+      color: #68736c;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .pdf-link {
+      display: inline-block;
+      padding: 14px 18px;
+      background: #e9ece7;
+      color: #0b3025;
+      border-radius: 6px;
+      font-weight: bold;
+      text-decoration: none;
+    }
   </style>
 </head>
+
 <body>
 
 <header class="dashboard-header">
@@ -70,17 +113,29 @@
 </header>
 
 <main class="article-page">
-  <a href="index.html" class="article-back">← Back to Latest Stories</a>
+
+  <a href="index.html" class="article-back">
+    ← Back to Latest Stories
+  </a>
 
   <p id="articleMessage">Loading article...</p>
 
   <article id="articleContent" hidden>
+
     <span class="article-category" id="articleCategory"></span>
+
     <h1 id="articleTitle"></h1>
+
     <p class="article-meta" id="articleMeta"></p>
+
     <img id="articleImage" class="article-image" alt="" hidden>
+
+    <div id="mediaGallery" class="media-gallery"></div>
+
     <div class="article-content" id="articleBody"></div>
+
   </article>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -98,7 +153,7 @@ async function loadArticle() {
 
   const { data, error } = await supabaseClient
     .from("articles")
-    .select("title, body, category, author, published_at, image_url")
+    .select("title, body, category, author, published_at, image_url, media_files")
     .eq("id", articleId)
     .eq("status", "published")
     .maybeSingle();
@@ -140,13 +195,80 @@ async function loadArticle() {
     }
   }
 
+  const gallery = document.getElementById("mediaGallery");
+  const mediaFiles = Array.isArray(data.media_files)
+    ? data.media_files
+    : [];
+
+  mediaFiles.forEach(file => {
+    if (!file || typeof file.url !== "string") return;
+
+    let url;
+
+    try {
+      url = new URL(file.url);
+      if (url.protocol !== "https:") return;
+    } catch (error) {
+      return;
+    }
+
+    const item = document.createElement("div");
+    item.className = "media-item";
+
+    let mediaElement;
+
+    if (file.type && file.type.startsWith("image/")) {
+      mediaElement = document.createElement("img");
+      mediaElement.src = url.href;
+      mediaElement.alt = file.name || data.title;
+      mediaElement.loading = "lazy";
+
+    } else if (file.type && file.type.startsWith("video/")) {
+      mediaElement = document.createElement("video");
+      mediaElement.src = url.href;
+      mediaElement.controls = true;
+      mediaElement.preload = "metadata";
+
+    } else if (file.type && file.type.startsWith("audio/")) {
+      mediaElement = document.createElement("audio");
+      mediaElement.src = url.href;
+      mediaElement.controls = true;
+      mediaElement.preload = "metadata";
+
+    } else if (file.type === "application/pdf") {
+      mediaElement = document.createElement("a");
+      mediaElement.href = url.href;
+      mediaElement.target = "_blank";
+      mediaElement.rel = "noopener noreferrer";
+      mediaElement.className = "pdf-link";
+      mediaElement.textContent = "OPEN PDF DOCUMENT ↗";
+
+    } else {
+      return;
+    }
+
+    item.appendChild(mediaElement);
+
+    if (file.name && file.type !== "application/pdf") {
+      const caption = document.createElement("p");
+      caption.className = "media-caption";
+      caption.textContent = file.name;
+      item.appendChild(caption);
+    }
+
+    gallery.appendChild(item);
+  });
+
   document.getElementById("articleContent").hidden = false;
   message.hidden = true;
 }
 
-loadArticle();
+loadArticle().catch(error => {
+  document.getElementById("articleMessage").textContent =
+    "Unable to load this article. Please try again.";
+  console.error(error);
+});
 </script>
 
 </body>
-  </html>
-    
+</html>
