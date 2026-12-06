@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Editorial Dashboard | GHANA BRIEF</title>
   <link rel="stylesheet" href="styles.css">
+
   <style>
     body {
       margin: 0;
@@ -30,9 +31,7 @@
       font-family: Georgia, serif;
     }
 
-    .dashboard-header button,
-    .editor button,
-    .article-actions button {
+    button {
       border: 0;
       border-radius: 5px;
       padding: 12px 17px;
@@ -59,7 +58,7 @@
       box-shadow: 0 5px 20px rgba(0,0,0,.04);
     }
 
-    .editor h2, .articles-panel h2 {
+    h2 {
       color: #0b3025;
       font-family: Georgia, serif;
     }
@@ -115,7 +114,7 @@
       color: #17372c;
     }
 
-    .article-actions button.delete {
+    .article-actions .delete {
       background: #f8e5e2;
       color: #9b2d23;
     }
@@ -123,6 +122,12 @@
     #dashboardMessage {
       font-weight: bold;
       margin: 15px 0;
+      overflow-wrap: anywhere;
+    }
+
+    #mediaPreview p {
+      font-size: 14px;
+      overflow-wrap: anywhere;
     }
 
     @media(max-width: 600px) {
@@ -132,11 +137,12 @@
     }
   </style>
 </head>
+
 <body>
 
 <header class="dashboard-header">
   <h1>GHANA BRIEF NEWSROOM</h1>
-  <button id="logoutButton">Sign Out</button>
+  <button id="logoutButton" type="button">Sign Out</button>
 </header>
 
 <main class="dashboard-main">
@@ -165,29 +171,34 @@
         <option>Culture</option>
       </select>
 
-      
-<label for="imageUrl">Featured Image URL (optional)</label>
-<input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+      <label for="imageUrl">Featured Image URL (optional)</label>
+      <input id="imageUrl" type="url"
+        placeholder="https://example.com/image.jpg">
 
-<label for="mediaFiles">Upload Images, Videos, Audio or PDFs</label>
-<input
-  id="mediaFiles"
-  type="file"
-  accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,application/pdf"
-  multiple
->
+      <label for="mediaFiles">
+        Upload Images, Videos, Audio or PDFs
+      </label>
 
-<div id="mediaPreview"></div>
+      <input
+        id="mediaFiles"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,application/pdf"
+        multiple
+      >
+
+      <div id="mediaPreview"></div>
 
       <label for="author">Author</label>
       <input id="author" type="text" value="GHANA BRIEF">
 
       <button type="button" id="draftButton">Save Draft</button>
       <button type="submit">Publish Story</button>
-      <button type="button" class="secondary" id="clearButton">Clear Form</button>
+      <button type="button" class="secondary" id="clearButton">
+        Clear Form
+      </button>
     </form>
 
-    <p id="dashboardMessage" role="status"></p>
+    <p id="dashboardMessage" role="status" aria-live="polite"></p>
   </section>
 
   <section class="articles-panel">
@@ -204,125 +215,6 @@
   const form = document.getElementById("articleForm");
   const message = document.getElementById("dashboardMessage");
   const articlesList = document.getElementById("articlesList");
-
-  let currentUser = null;
-
-  function showMessage(text) {
-    message.textContent = text;
-  }
-
-  async function startDashboard() {
-    const { data, error } = await supabaseClient.auth.getUser();
-
-    if (error || !data.user) {
-      window.location.href = "admin.html";
-      return;
-    }
-
-    currentUser = data.user;
-    loadArticles();
-  }
-
-  function clearForm() {
-    form.reset();
-    document.getElementById("articleId").value = "";
-    document.getElementById("author").value = "GHANA BRIEF";
-    showMessage("");
-  }
-
-  async function saveArticle(status) {
-    if (!currentUser) return;
-
-    const articleId = document.getElementById("articleId").value;
-
-    const article = {
-      owner_id: currentUser.id,
-      title: document.getElementById("title").value.trim(),
-      summary: document.getElementById("summary").value.trim(),
-      body: document.getElementById("body").value.trim(),
-      category: document.getElementById("category").value,
-      image_url: document.getElementById("imageUrl").value.trim() || null,
-      author: document.getElementById("author").value.trim() || "GHANA BRIEF",
-      status: status,
-      published_at: status === "published" ? new Date().toISOString() : null
-    };
-
-    if (!article.title || !article.body || !article.summary) {
-      showMessage("Please complete the headline, summary and article.");
-      return;
-    }
-
-    showMessage("Saving article...");
-
-    let result;
-
-    if (articleId) {
-      const { data, error } = await supabaseClient
-        .from("articles")
-        .update(article)
-        .eq("id", articleId)
-        .select();
-
-      result = { data, error };
-    } else {
-      const { data, error } = await supabaseClient
-        .from("articles")
-        .insert(article)
-        .select();
-
-      result = { data, error };
-    }
-
-    if (result.error) {
-      showMessage("Could not save article: " + result.error.message);
-      return;
-    }
-
-    showMessage(status === "published" ? "Story published!" : "Draft saved!");
-    clearForm();
-    loadArticles();
-  }
-
-  async function loadArticles() {
-    const { data, error } = await supabaseClient
-      .from("articles")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      articlesList.textContent = "Could not load articles: " + error.message;
-      return;
-    }
-
-    articlesList.replaceChildren();
-
-    if (!data.length) {
-      articlesList.textContent = "You haven't written any articles yet.";
-      return;
-    }
-
-    data.forEach(article => {
-      const item = document.createElement("article");
-      item.className = "article-item";
-
-      const heading = document.createElement("h3");
-      heading.textContent = article.title;
-
-      const details = document.createElement("p");
-      details.textContent = article.category + " · " + article.status.toUpperCase();
-
-      const actions = document.createElement("div");
-      actions.className = "article-actions";
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Edit";
-      editButton.addEventListener("click", () => editArticle(article));
-
-
-<script>
-  const form = document.getElementById("articleForm");
-  const message = document.getElementById("dashboardMessage");
-  const articlesList = document.getElementById("articlesList");
   const mediaInput = document.getElementById("mediaFiles");
   const mediaPreview = document.getElementById("mediaPreview");
 
@@ -330,9 +222,16 @@
   let existingMedia = [];
 
   const allowedTypes = [
-    "image/jpeg", "image/png", "image/webp", "image/gif", "image/avif",
-    "video/mp4", "video/webm",
-    "audio/mpeg", "audio/wav", "audio/ogg",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/avif",
+    "video/mp4",
+    "video/webm",
+    "audio/mpeg",
+    "audio/wav",
+    "audio/ogg",
     "application/pdf"
   ];
 
@@ -341,15 +240,25 @@
   }
 
   async function startDashboard() {
-    const { data, error } = await supabaseClient.auth.getUser();
+    try {
+      if (typeof supabaseClient === "undefined") {
+        throw new Error("Supabase client could not load. Check supabase.js.");
+      }
 
-    if (error || !data.user) {
-      window.location.href = "admin.html";
-      return;
+      const { data, error } = await supabaseClient.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.href = "admin.html";
+        return;
+      }
+
+      currentUser = data.user;
+      await loadArticles();
+
+    } catch (error) {
+      articlesList.textContent =
+        "Dashboard error: " + error.message;
     }
-
-    currentUser = data.user;
-    loadArticles();
   }
 
   function clearForm() {
@@ -366,7 +275,11 @@
 
     Array.from(files).forEach(file => {
       const item = document.createElement("p");
-      item.textContent = file.name + " (" + Math.round(file.size / 1024 / 1024 * 100) / 100 + " MB)";
+
+      item.textContent =
+        file.name + " (" +
+        (file.size / 1024 / 1024).toFixed(2) + " MB)";
+
       mediaPreview.appendChild(item);
     });
   }
@@ -389,7 +302,8 @@
       }
 
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = currentUser.id + "/" + crypto.randomUUID() + "-" + safeName;
+      const path = currentUser.id + "/" +
+        crypto.randomUUID() + "-" + safeName;
 
       const { error } = await supabaseClient.storage
         .from("article-media")
@@ -416,7 +330,10 @@
   }
 
   async function saveArticle(status) {
-    if (!currentUser) return;
+    if (!currentUser) {
+      showMessage("Please sign in again.");
+      return;
+    }
 
     const articleId = document.getElementById("articleId").value;
 
@@ -429,17 +346,17 @@
       return;
     }
 
-    if (Array.from(mediaInput.files || []).length > 0) {
-      for (const file of mediaInput.files) {
-        if (!allowedTypes.includes(file.type)) {
-          showMessage("Unsupported file type: " + file.name);
-          return;
-        }
+    const files = Array.from(mediaInput.files || []);
 
-        if (file.size > 50 * 1024 * 1024) {
-          showMessage(file.name + " exceeds the 50 MB limit.");
-          return;
-        }
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        showMessage("Unsupported file type: " + file.name);
+        return;
+      }
+
+      if (file.size > 50 * 1024 * 1024) {
+        showMessage(file.name + " exceeds the 50 MB limit.");
+        return;
       }
     }
 
@@ -451,41 +368,44 @@
 
       const article = {
         owner_id: currentUser.id,
-        title,
-        summary,
-        body,
+        title: title,
+        summary: summary,
+        body: body,
         category: document.getElementById("category").value,
         image_url: document.getElementById("imageUrl").value.trim() || null,
         media_files: mediaFiles,
         author: document.getElementById("author").value.trim() || "GHANA BRIEF",
-        status,
-        published_at: status === "published" ? new Date().toISOString() : null
+        status: status,
+        published_at: status === "published"
+          ? new Date().toISOString()
+          : null
       };
 
       let result;
 
       if (articleId) {
-        const { data, error } = await supabaseClient
+        result = await supabaseClient
           .from("articles")
           .update(article)
           .eq("id", articleId)
           .select();
-
-        result = { data, error };
       } else {
-        const { data, error } = await supabaseClient
+        result = await supabaseClient
           .from("articles")
           .insert(article)
           .select();
-
-        result = { data, error };
       }
 
       if (result.error) throw result.error;
 
-      showMessage(status === "published" ? "Story published!" : "Draft saved!");
+      showMessage(
+        status === "published"
+          ? "Story published successfully!"
+          : "Draft saved successfully!"
+      );
+
       clearForm();
-      loadArticles();
+      await loadArticles();
 
     } catch (error) {
       showMessage("Could not save article: " + error.message);
@@ -493,49 +413,60 @@
   }
 
   async function loadArticles() {
-    const { data, error } = await supabaseClient
-      .from("articles")
-      .select("*")
-      .order("created_at", { ascending: false });
+    articlesList.textContent = "Loading articles...";
 
-    if (error) {
-      articlesList.textContent = "Could not load articles: " + error.message;
-      return;
+    try {
+      const { data, error } = await supabaseClient
+        .from("articles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      articlesList.replaceChildren();
+
+      if (!data || data.length === 0) {
+        articlesList.textContent =
+          "You haven't written any articles yet.";
+        return;
+      }
+
+      data.forEach(article => {
+        const item = document.createElement("article");
+        item.className = "article-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = article.title;
+
+        const details = document.createElement("p");
+        details.textContent =
+          article.category + " · " + article.status.toUpperCase();
+
+        const actions = document.createElement("div");
+        actions.className = "article-actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => editArticle(article));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete";
+        deleteButton.addEventListener("click", () =>
+          deleteArticle(article.id)
+        );
+
+        actions.append(editButton, deleteButton);
+        item.append(heading, details, actions);
+        articlesList.appendChild(item);
+      });
+
+    } catch (error) {
+      articlesList.textContent =
+        "Could not load articles: " + error.message;
     }
-
-    articlesList.replaceChildren();
-
-    if (!data.length) {
-      articlesList.textContent = "You haven't written any articles yet.";
-      return;
-    }
-
-    data.forEach(article => {
-      const item = document.createElement("article");
-      item.className = "article-item";
-
-      const heading = document.createElement("h3");
-      heading.textContent = article.title;
-
-      const details = document.createElement("p");
-      details.textContent = article.category + " · " + article.status.toUpperCase();
-
-      const actions = document.createElement("div");
-      actions.className = "article-actions";
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Edit";
-      editButton.addEventListener("click", () => editArticle(article));
-
-      const deleteButton = document.createElement("button");
-      deleteButton.textContent = "Delete";
-      deleteButton.className = "delete";
-      deleteButton.addEventListener("click", () => deleteArticle(article.id));
-
-      actions.append(editButton, deleteButton);
-      item.append(heading, details, actions);
-      articlesList.append(item);
-    });
   }
 
   function editArticle(article) {
@@ -545,15 +476,20 @@
     document.getElementById("body").value = article.body;
     document.getElementById("category").value = article.category;
     document.getElementById("imageUrl").value = article.image_url || "";
-    document.getElementById("author").value = article.author || "GHANA BRIEF";
+    document.getElementById("author").value =
+      article.author || "GHANA BRIEF";
 
-    existingMedia = Array.isArray(article.media_files) ? article.media_files : [];
+    existingMedia = Array.isArray(article.media_files)
+      ? article.media_files
+      : [];
+
     mediaInput.value = "";
     showMediaPreview([]);
 
     if (existingMedia.length) {
       const note = document.createElement("p");
-      note.textContent = existingMedia.length + " existing media file(s) will be kept.";
+      note.textContent =
+        existingMedia.length + " existing media file(s) will be kept.";
       mediaPreview.appendChild(note);
     }
 
@@ -562,41 +498,45 @@
   }
 
   async function deleteArticle(id) {
-    if (!confirm("Are you sure you want to delete this article?")) return;
-
-    const { error } = await supabaseClient
-      .from("articles")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      showMessage("Could not delete article: " + error.message);
+    if (!confirm("Are you sure you want to delete this article?")) {
       return;
     }
 
-    showMessage("Article deleted.");
-    loadArticles();
+    try {
+      const { error } = await supabaseClient
+        .from("articles")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      showMessage("Article deleted.");
+      await loadArticles();
+
+    } catch (error) {
+      showMessage("Could not delete article: " + error.message);
+    }
   }
 
-  document.getElementById("draftButton").addEventListener("click", () => {
-    saveArticle("draft");
-  });
+  document.getElementById("draftButton")
+    .addEventListener("click", () => saveArticle("draft"));
 
   form.addEventListener("submit", event => {
     event.preventDefault();
     saveArticle("published");
   });
 
-  document.getElementById("clearButton").addEventListener("click", clearForm);
+  document.getElementById("clearButton")
+    .addEventListener("click", clearForm);
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    await supabaseClient.auth.signOut();
-    window.location.href = "admin.html";
-  });
+  document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      window.location.href = "admin.html";
+    });
 
   startDashboard();
 </script>
 
 </body>
-  </html>
-  
+</html>
