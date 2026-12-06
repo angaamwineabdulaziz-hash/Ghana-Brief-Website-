@@ -4,3 +4,68 @@
 @media(max-width:850px){nav{gap:14px}nav a{font-size:10px}.hero-grid{gap:25px}.story-grid{gap:18px}.story-art{height:135px}}
 @media(max-width:680px){.wrap{width:min(100% - 32px,560px)}.topline-note{display:none}.header-inner{height:70px}.menu-toggle{display:block;margin-left:auto;margin-right:12px}nav{display:none;position:absolute;top:70px;left:0;right:0;background:white;padding:20px 24px;border-bottom:1px solid var(--line);flex-direction:column;gap:18px}nav.open{display:flex}nav a{font-size:13px}.hero-section{padding-top:27px}.hero-grid{grid-template-columns:1fr}.hero-image{height:220px}.hero-copy{padding:21px}.hero-copy h1{font-size:32px}.hero-side{padding-top:8px}.ticker-inner{gap:10px}.ticker-inner p{font-size:9px}.ticker-inner>span:not(.ticker-arrow){padding-left:10px}.section-heading{align-items:flex-start;flex-direction:column}.story-grid{grid-template-columns:1fr 1fr;gap:23px 15px}.story-art{height:120px}.story-card h3{font-size:17px}.newsletter-inner,.about-strip{grid-template-columns:1fr;gap:20px;padding:38px 0}.newsletter-inner h2,.about-strip h2{font-size:29px}.footer-main{flex-wrap:wrap;gap:22px}.footer-links{margin-left:0}.footer-main>p{width:100%;margin:0}.modal-card,.search-box{padding:28px 22px}.modal-card h2{font-size:27px}}
 @media(max-width:390px){.story-grid{grid-template-columns:1fr}.story-art{height:165px}.email-row{flex-direction:column;gap:8px}.email-row button{padding:14px}}
+
+/* GHANA BRIEF - AUTOMATIC NEWS */
+
+.automatic-news-section {
+  margin-top: 55px;
+  padding-top: 35px;
+  border-top: 1px solid #e5e5df;
+}
+
+.automatic-news-section .section-heading {
+  margin-bottom: 25px;
+}
+
+#automaticNews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.automatic-story {
+  padding: 22px;
+  background: #f5f6f2;
+  border-left: 3px solid #d9a441;
+  border-radius: 5px;
+}
+
+.automatic-story span {
+  display: block;
+  margin-bottom: 12px;
+  color: #98732d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.automatic-story h3 {
+  margin: 0 0 16px;
+  color: #0b3025;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.automatic-story a {
+  color: #0b3025;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.automatic-story a:hover {
+  color: #b1842e;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  #automaticNews {
+    grid-template-columns: 1fr;
+  }
+
+  .automatic-story {
+    padding: 18px;
+  }
+}
