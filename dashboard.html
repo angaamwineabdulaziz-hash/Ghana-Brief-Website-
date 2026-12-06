@@ -165,8 +165,19 @@
         <option>Culture</option>
       </select>
 
-      <label for="imageUrl">Featured Image URL (optional)</label>
-      <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+      
+<label for="imageUrl">Featured Image URL (optional)</label>
+<input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+
+<label for="mediaFiles">Upload Images, Videos, Audio or PDFs</label>
+<input
+  id="mediaFiles"
+  type="file"
+  accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,application/pdf"
+  multiple
+>
+
+<div id="mediaPreview"></div>
 
       <label for="author">Author</label>
       <input id="author" type="text" value="GHANA BRIEF">
