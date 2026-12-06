@@ -318,6 +318,215 @@
       editButton.textContent = "Edit";
       editButton.addEventListener("click", () => editArticle(article));
 
+
+<script>
+  const form = document.getElementById("articleForm");
+  const message = document.getElementById("dashboardMessage");
+  const articlesList = document.getElementById("articlesList");
+  const mediaInput = document.getElementById("mediaFiles");
+  const mediaPreview = document.getElementById("mediaPreview");
+
+  let currentUser = null;
+  let existingMedia = [];
+
+  const allowedTypes = [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/avif",
+    "video/mp4", "video/webm",
+    "audio/mpeg", "audio/wav", "audio/ogg",
+    "application/pdf"
+  ];
+
+  function showMessage(text) {
+    message.textContent = text;
+  }
+
+  async function startDashboard() {
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+      window.location.href = "admin.html";
+      return;
+    }
+
+    currentUser = data.user;
+    loadArticles();
+  }
+
+  function clearForm() {
+    form.reset();
+    document.getElementById("articleId").value = "";
+    document.getElementById("author").value = "GHANA BRIEF";
+    existingMedia = [];
+    mediaPreview.replaceChildren();
+    showMessage("");
+  }
+
+  function showMediaPreview(files) {
+    mediaPreview.replaceChildren();
+
+    Array.from(files).forEach(file => {
+      const item = document.createElement("p");
+      item.textContent = file.name + " (" + Math.round(file.size / 1024 / 1024 * 100) / 100 + " MB)";
+      mediaPreview.appendChild(item);
+    });
+  }
+
+  mediaInput.addEventListener("change", () => {
+    showMediaPreview(mediaInput.files);
+  });
+
+  async function uploadMedia() {
+    const files = Array.from(mediaInput.files || []);
+    const uploaded = [];
+
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        throw new Error("Unsupported file type: " + file.name);
+      }
+
+      if (file.size > 50 * 1024 * 1024) {
+        throw new Error(file.name + " exceeds the 50 MB limit.");
+      }
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = currentUser.id + "/" + crypto.randomUUID() + "-" + safeName;
+
+      const { error } = await supabaseClient.storage
+        .from("article-media")
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (error) throw error;
+
+      const { data } = supabaseClient.storage
+        .from("article-media")
+        .getPublicUrl(path);
+
+      uploaded.push({
+        url: data.publicUrl,
+        type: file.type,
+        name: file.name
+      });
+    }
+
+    return uploaded;
+  }
+
+  async function saveArticle(status) {
+    if (!currentUser) return;
+
+    const articleId = document.getElementById("articleId").value;
+
+    const title = document.getElementById("title").value.trim();
+    const summary = document.getElementById("summary").value.trim();
+    const body = document.getElementById("body").value.trim();
+
+    if (!title || !summary || !body) {
+      showMessage("Please complete the headline, summary and article.");
+      return;
+    }
+
+    if (Array.from(mediaInput.files || []).length > 0) {
+      for (const file of mediaInput.files) {
+        if (!allowedTypes.includes(file.type)) {
+          showMessage("Unsupported file type: " + file.name);
+          return;
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+          showMessage(file.name + " exceeds the 50 MB limit.");
+          return;
+        }
+      }
+    }
+
+    showMessage("Uploading media and saving article...");
+
+    try {
+      const newMedia = await uploadMedia();
+      const mediaFiles = [...existingMedia, ...newMedia];
+
+      const article = {
+        owner_id: currentUser.id,
+        title,
+        summary,
+        body,
+        category: document.getElementById("category").value,
+        image_url: document.getElementById("imageUrl").value.trim() || null,
+        media_files: mediaFiles,
+        author: document.getElementById("author").value.trim() || "GHANA BRIEF",
+        status,
+        published_at: status === "published" ? new Date().toISOString() : null
+      };
+
+      let result;
+
+      if (articleId) {
+        const { data, error } = await supabaseClient
+          .from("articles")
+          .update(article)
+          .eq("id", articleId)
+          .select();
+
+        result = { data, error };
+      } else {
+        const { data, error } = await supabaseClient
+          .from("articles")
+          .insert(article)
+          .select();
+
+        result = { data, error };
+      }
+
+      if (result.error) throw result.error;
+
+      showMessage(status === "published" ? "Story published!" : "Draft saved!");
+      clearForm();
+      loadArticles();
+
+    } catch (error) {
+      showMessage("Could not save article: " + error.message);
+    }
+  }
+
+  async function loadArticles() {
+    const { data, error } = await supabaseClient
+      .from("articles")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      articlesList.textContent = "Could not load articles: " + error.message;
+      return;
+    }
+
+    articlesList.replaceChildren();
+
+    if (!data.length) {
+      articlesList.textContent = "You haven't written any articles yet.";
+      return;
+    }
+
+    data.forEach(article => {
+      const item = document.createElement("article");
+      item.className = "article-item";
+
+      const heading = document.createElement("h3");
+      heading.textContent = article.title;
+
+      const details = document.createElement("p");
+      details.textContent = article.category + " · " + article.status.toUpperCase();
+
+      const actions = document.createElement("div");
+      actions.className = "article-actions";
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit";
+      editButton.addEventListener("click", () => editArticle(article));
+
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "Delete";
       deleteButton.className = "delete";
@@ -337,6 +546,17 @@
     document.getElementById("category").value = article.category;
     document.getElementById("imageUrl").value = article.image_url || "";
     document.getElementById("author").value = article.author || "GHANA BRIEF";
+
+    existingMedia = Array.isArray(article.media_files) ? article.media_files : [];
+    mediaInput.value = "";
+    showMediaPreview([]);
+
+    if (existingMedia.length) {
+      const note = document.createElement("p");
+      note.textContent = existingMedia.length + " existing media file(s) will be kept.";
+      mediaPreview.appendChild(note);
+    }
+
     showMessage("Editing: " + article.title);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
