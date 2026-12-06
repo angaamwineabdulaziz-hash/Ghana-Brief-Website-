@@ -330,6 +330,164 @@
     return uploaded;
   }
 
+function previewArticle() {
+  const title = document.getElementById("title").value.trim();
+  const summary = document.getElementById("summary").value.trim();
+  const body = document.getElementById("body").value.trim();
+  const category = document.getElementById("category").value;
+  const author = document.getElementById("author").value.trim() || "GHANA BRIEF";
+  const imageUrl = document.getElementById("imageUrl").value.trim();
+
+  if (!title || !summary || !body) {
+    showMessage("Please enter the headline, summary and article before previewing.");
+    return;
+  }
+
+  const mediaFiles = [
+    ...existingMedia,
+    ...Array.from(mediaInput.files || []).map(file => ({
+      name: file.name,
+      type: file.type,
+      localFile: file
+    }))
+  ];
+
+  const previewWindow = window.open("", "_blank");
+
+  if (!previewWindow) {
+    showMessage("Please allow pop-ups to open your article preview.");
+    return;
+  }
+
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+
+  const mediaHTML = mediaFiles.map(file => {
+    const url = file.url || (file.localFile
+      ? URL.createObjectURL(file.localFile)
+      : "");
+
+    const name = escapeHTML(file.name || "Media file");
+
+    if (!url) return "";
+
+    if (file.type.startsWith("image/")) {
+      return `<img src="${url}" alt="${name}">`;
+    }
+
+    if (file.type.startsWith("video/")) {
+      return `<video controls src="${url}"></video>`;
+    }
+
+    if (file.type.startsWith("audio/")) {
+      return `<audio controls src="${url}"></audio>`;
+    }
+
+    if (file.type === "application/pdf") {
+      return `<p><a href="${url}" target="_blank" rel="noopener">Open PDF: ${name}</a></p>`;
+    }
+
+    return "";
+  }).join("");
+
+  previewWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${escapeHTML(title)} | GHANA BRIEF</title>
+      <style>
+        body {
+          margin: 0;
+          background: #f5f6f2;
+          color: #17372c;
+          font-family: Arial, sans-serif;
+          line-height: 1.8;
+        }
+        header {
+          background: #0b3025;
+          color: white;
+          padding: 22px;
+          font-family: Georgia, serif;
+          font-size: 22px;
+          font-weight: bold;
+        }
+        main {
+          max-width: 850px;
+          margin: 35px auto;
+          padding: 25px;
+          background: white;
+          border-radius: 8px;
+        }
+        .category {
+          color: #a47720;
+          font-weight: bold;
+          text-transform: uppercase;
+        }
+        h1 {
+          font-family: Georgia, serif;
+          font-size: clamp(30px, 5vw, 44px);
+          line-height: 1.2;
+        }
+        .summary {
+          font-size: 19px;
+          color: #657168;
+        }
+        .byline {
+          color: #68736c;
+          border-bottom: 1px solid #ddd;
+          padding-bottom: 18px;
+        }
+        .featured, .media img, .media video {
+          width: 100%;
+          height: auto;
+          border-radius: 6px;
+          margin: 15px 0;
+        }
+        .story {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          font-size: 17px;
+        }
+        .media {
+          margin-top: 30px;
+          border-top: 1px solid #ddd;
+          padding-top: 20px;
+        }
+        audio { width: 100%; }
+        .notice {
+          background: #fff4d9;
+          padding: 12px;
+          border-radius: 5px;
+          font-size: 13px;
+        }
+      </style>
+    </head>
+    <body>
+      <header>GHANA BRIEF</header>
+      <main>
+        <p class="notice">EDITORIAL PREVIEW — This article has not been published.</p>
+        <p class="category">${escapeHTML(category)}</p>
+        <h1>${escapeHTML(title)}</h1>
+        <p class="summary">${escapeHTML(summary)}</p>
+        <p class="byline">By ${escapeHTML(author)}</p>
+        ${imageUrl ? `<img class="featured" src="${escapeHTML(imageUrl)}" alt="Featured image">` : ""}
+        <div class="story">${escapeHTML(body)}</div>
+        ${mediaHTML ? `<section class="media"><h2>Media</h2>${mediaHTML}</section>` : ""}
+      </main>
+    </body>
+    </html>
+  `);
+
+  previewWindow.document.close();
+  }
+  
   async function saveArticle(status) {
     if (!currentUser) {
       showMessage("Please sign in again.");
@@ -518,7 +676,8 @@
       showMessage("Could not delete article: " + error.message);
     }
   }
-
+  document.getElementById("previewButton")
+  .addEventListener("click", previewArticle);
   document.getElementById("draftButton")
     .addEventListener("click", () => saveArticle("draft"));
 
