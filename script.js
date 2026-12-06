@@ -207,4 +207,43 @@ document.addEventListener("keydown", e => {
     closeSearch();
   }
 });
-    
+ 
+async function loadAutomaticNews() {
+  const container = document.getElementById("automaticNews");
+
+  if (!container) return;
+
+  try {
+    const response = await fetch("data/news.json");
+
+    if (!response.ok) {
+      throw new Error("News feed unavailable");
+    }
+
+    const articles = await response.json();
+
+    if (!articles.length) {
+      container.innerHTML =
+        "<p>New headlines will appear here soon.</p>";
+      return;
+    }
+
+    container.innerHTML = articles.map(article => `
+      <article class="automatic-story">
+        <span>${article.source || "News"} · ${article.category || "Ghana"}</span>
+        <h3>${article.title}</h3>
+        <a href="${article.link}" target="_blank"
+           rel="noopener noreferrer">
+          Read original report ↗
+        </a>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    container.innerHTML =
+      "<p>News updates are temporarily unavailable.</p>";
+  }
+}
+
+loadAutomaticNews();
+
