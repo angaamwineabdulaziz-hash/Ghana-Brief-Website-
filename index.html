@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3025">
+  <meta name="description" content="GHANA BRIEF — clear, timely stories from Ghana and beyond.">
+  <title>GHANA BRIEF | The stories that matter</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline"><div class="wrap topline-inner"><span>ACCRA, GHANA</span><span id="today"></span><span class="topline-note">INFORMED. INDEPENDENT. GHANAIAN.</span></div></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" aria-label="Ghana Brief home"><span class="brand-mark">GB</span><span>GHANA<span class="brand-light"> BRIEF</span><small>THE STORIES THAT MATTER</small></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <nav id="mainNav">
+        <a href="#latest">Latest</a><a href="#ghana">Ghana</a><a href="#business">Business</a><a href="#politics">Politics</a><a href="#sports">Sports</a><a href="#culture">Culture</a>
+      </nav>
+      <button class="search-open" id="searchOpen" aria-label="Open search">⌕</button>
+    </div>
+  </header>
+  <main>
+    <section class="wrap hero-section">
+      <div class="section-kicker"><span class="live-dot"></span> YOUR DAILY NEWS BRIEFING <span class="kicker-line"></span></div>
+      <div class="hero-grid">
+        <article class="hero-main" id="heroMain">
+          <div class="hero-image image-city"><span class="image-label">GHANA IN FOCUS</span></div>
+          <div class="hero-copy">
+            <div class="meta"><span class="category">TOP STORY</span><span>DEMO STORY</span><span>5 MIN READ</span></div>
+            <h1>Ghana's next chapter: the conversations shaping our future</h1>
+            <p>A closer look at the ideas, decisions and people influencing the country’s direction.</p>
+            <button class="text-link" data-article="0">READ THE BRIEF <span>↗</span></button>
+          </div>
+        </article>
+        <aside class="hero-side">
+          <div class="side-heading">THE BRIEFING <span>01 — 03</span></div>
+          <article class="side-story"><span class="side-number">01</span><div><span class="category">BUSINESS</span><h3>Markets, money and the small businesses moving Ghana forward</h3><button data-article="1">Read story ↗</button></div></article>
+          <article class="side-story"><span class="side-number">02</span><div><span class="category">TECHNOLOGY</span><h3>What a more connected Ghana could mean for everyday life</h3><button data-article="2">Read story ↗</button></div></article>
+          <article class="side-story"><span class="side-number">03</span><div><span class="category">CULTURE</span><h3>The creative voices bringing Ghanaian stories to the world</h3><button data-article="3">Read story ↗</button></div></article>
+        </aside>
+      </div>
+    </section>
+
+    <section class="ticker"><div class="wrap ticker-inner"><strong>GHANA BRIEF</strong><span>THE LATEST</span><p>Clear reporting. Useful context. Stories worth your time.</p><span class="ticker-arrow">→</span></div></section>
+
+    <section class="wrap content-section" id="latest">
+      <div class="section-heading"><div><span class="eyebrow">STAY IN THE KNOW</span><h2>Latest stories</h2></div><div class="filters" id="filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Ghana">Ghana</button><button class="filter" data-filter="Business">Business</button><button class="filter" data-filter="Politics">Politics</button><button class="filter" data-filter="Sports">Sports</button><button class="filter" data-filter="Culture">Culture</button></div></div>
+      <div class="story-grid" id="storyGrid"></div>
+      <p class="demo-note">Demo content: these sample headlines are placeholders, not current news reports.</p>
+    </section>
+
+    <section class="newsletter-band" id="newsletter">
+      <div class="wrap newsletter-inner"><div><span class="eyebrow">THE GHANA BRIEF NEWSLETTER</span><h2>Good stories. Straight to your inbox.</h2><p>A concise round-up of the stories shaping Ghana. No noise, just the brief.</p></div><form id="newsletterForm"><label for="email">Your email address</label><div class="email-row"><input id="email" type="email" placeholder="you@example.com" required><button type="submit">SUBSCRIBE ↗</button></div><small id="formMessage">By subscribing, you agree to receive email updates from GHANA BRIEF.</small></form></div>
+    </section>
+    <section class="wrap about-strip"><div><span class="eyebrow">OUR PROMISE</span><h2>News with context.<br>Stories with purpose.</h2></div><p>GHANA BRIEF is designed to make important stories easier to understand. We bring together reporting and perspective across public life, business, culture, sport and technology.</p></section>
+  </main>
+  <footer><div class="wrap footer-main"><a class="brand footer-brand" href="#"><span class="brand-mark">GB</span><span>GHANA<span class="brand-light"> BRIEF</span><small>THE STORIES THAT MATTER</small></span></a><div class="footer-links"><a href="#latest">Latest</a><a href="#newsletter">Newsletter</a><a href="mailto:hello@ghanabrief.example">Contact</a></div><p>© <span id="year"></span> GHANA BRIEF. All rights reserved.</p></div></footer>
+
+  <div class="search-panel" id="searchPanel" aria-hidden="true"><div class="search-box"><button class="search-close" id="searchClose" aria-label="Close search">×</button><span class="eyebrow">SEARCH GHANA BRIEF</span><input id="searchInput" type="search" placeholder="Search stories..." autocomplete="off"><div id="searchResults"></div></div></div>
+  <div class="article-modal" id="articleModal" aria-hidden="true"><div class="modal-card"><button class="modal-close" id="modalClose" aria-label="Close article">×</button><div id="modalContent"></div></div></div>
+  <script src="script.js"></script>
+</body>
+</html>
