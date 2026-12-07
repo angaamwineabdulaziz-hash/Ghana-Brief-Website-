@@ -190,7 +190,33 @@
     <div class="article-content" id="articleBody"></div>
 
   </article>
+  <section class="comments-section" id="commentsSection" hidden>
 
+    <h2>Reader Comments</h2>
+
+    <p id="commentCount">Join the conversation.</p>
+
+    <form class="comment-form" id="commentForm">
+
+      <textarea
+        id="commentText"
+        placeholder="Share your thoughts..."
+        minlength="3"
+        maxlength="1000"
+        required
+      ></textarea>
+
+      <button type="submit" id="commentSubmit">
+        Post Comment
+      </button>
+
+      <p class="comment-message" id="commentMessage"></p>
+
+    </form>
+
+    <div id="commentsList"></div>
+
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
