@@ -419,6 +419,11 @@ async function loadArticle() {
 }
 
 loadArticle().catch(error => {
+  currentArticleId = articleId;
+
+document.getElementById("commentsSection").hidden = false;
+
+await loadComments(articleId);
   document.getElementById("articleMessage").textContent =
     "Unable to load this article. Please try again.";
   console.error(error);
