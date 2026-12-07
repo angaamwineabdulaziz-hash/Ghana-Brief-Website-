@@ -223,6 +223,80 @@
 <script src="supabase.js"></script>
 
 <script>
+  let currentArticleId = null;
+
+async function loadComments(articleId) {
+  const list = document.getElementById("commentsList");
+  const count = document.getElementById("commentCount");
+
+  const { data, error } = await supabaseClient
+    .from("article_comments")
+    .select("reader_name, content, created_at")
+    .eq("article_id", articleId)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Unable to load comments.";
+    return;
+  }
+
+  list.replaceChildren();
+  count.textContent = `${data.length} approved comment(s)`;
+
+  data.forEach(comment => {
+    const item = document.createElement("div");
+    item.className = "comment-item";
+
+    const name = document.createElement("strong");
+    name.textContent = comment.reader_name;
+
+    const content = document.createElement("p");
+    content.textContent = comment.content;
+
+    item.append(name, content);
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("commentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const text = document.getElementById("commentText");
+  const message = document.getElementById("commentMessage");
+  const button = document.getElementById("commentSubmit");
+
+  const content = text.value.trim();
+
+  if (!currentArticleId || content.length < 3) {
+    message.textContent = "Please enter at least 3 characters.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "";
+
+  const { error } = await supabaseClient
+    .from("article_comments")
+    .insert({
+      article_id: currentArticleId,
+      reader_name: "Guest Reader",
+      content: content
+    });
+
+  button.disabled = false;
+  button.textContent = "Post Comment";
+
+  if (error) {
+    message.textContent = "Sorry, your comment could not be submitted. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  text.value = "";
+  message.textContent = "Thank you! Your comment is awaiting approval.";
+});
 async function loadArticle() {
   const message = document.getElementById("articleMessage");
   const articleId = new URLSearchParams(window.location.search).get("id");
